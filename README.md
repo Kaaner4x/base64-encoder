@@ -1,57 +1,71 @@
-# Base64 Encoder 🔠
+# Base64 Encoder
 
-A lightweight and efficient C console application that encodes any given text into **Base64** format.
+A lightweight, dependency-free C command-line application that encodes text into standard **Base64** format (RFC 4648).
 
-## 📖 What is Base64 Encoding?
+## Features
 
-**Base64 Encoding** is a method used to convert binary data (or plain text) into an ASCII string format by translating it into a radix-64 representation. It is widely used in email via MIME, and storing complex data in XML or JSON to ensure that the data remains intact without modification during transport.
+- Pure C11 implementation with no external libraries
+- Handles padding (`=`, `==`) and empty input strings according to RFC 4648
+- Guards against `NULL` pointers, `size_t` integer overflows, and memory allocation failures
+- Compiles cleanly with strict compiler flags (`-Wall -Wextra -Wpedantic -Werror`)
 
-The encoding works as follows:
-1. Takes the input string and processes it in chunks of 3 bytes (24 bits).
-2. Splits the 24 bits into 4 groups of 6 bits.
-3. Maps each 6-bit group to a corresponding character in the Base64 alphabet (A-Z, a-z, 0-9, +, /).
-4. Pads the end of the output with `=` if the original input length was not a multiple of 3.
+## How Base64 Encoding Works
 
-## 🎯 Project Purpose
+**Base64** converts arbitrary bytes into an ASCII representation using a 64-character alphabet (`A-Z`, `a-z`, `0-9`, `+`, `/`):
 
-The main objective of this project is to implement a custom **Base64 Encoder** in C without relying on external libraries for the encoding logic. 
+1. Splits the input into 3-byte (24-bit) blocks.
+2. Divides each 24-bit block into four 6-bit indices (`0–63`).
+3. Maps each 6-bit value to its corresponding Base64 character.
+4. Pads the output with `=` (for 2 remaining bytes) or `==` (for 1 remaining byte) when the input length is not a multiple of 3.
 
-When a user runs the application with a text argument:
-1. It calculates the necessary memory for the encoded output.
-2. **Encodes** the input string using the Base64 algorithm.
-3. Outputs both the **original text** and the newly **encoded text** to the console.
+## Project Structure
 
-## 🚀 How to Run
+```text
+base64-encoder/
+├── src/
+│   └── encoder.c    # CLI entry point and Base64 encoding implementation
+├── LICENSE
+└── README.md
+```
 
-Follow these steps to run the application on your local machine:
+## Getting Started
 
 ### Prerequisites
-- A C compiler such as [GCC](https://gcc.gnu.org/) or MinGW must be installed on your system.
 
-### Steps
-1. **Clone the repository** (or download the source code):
-   ```bash
-   git clone <repository-url>
-   ```
-2. **Navigate to the project directory**:
-   ```bash
-   cd Base64Encoder
-   ```
-3. **Compile the application**:
-   ```bash
-   gcc encoder.c -o encoder
-   ```
-4. **Run the application**:
-   On Windows:
-   ```bash
-   encoder.exe "Your text here"
-   ```
-   On Linux/Mac:
-   ```bash
-   ./encoder "Your text here"
-   ```
-5. **Usage**: The program will take the string you provided as an argument and print its Base64 encoded equivalent.
+- A C11-compatible compiler such as [GCC](https://gcc.gnu.org/), Clang, or MinGW.
 
-## 📄 License
+### Build
 
-This project is licensed under the [MIT License](LICENSE). See the `LICENSE` file for details.
+1. Clone the repository:
+   ```bash
+   git clone https://github.com/Kaaner4x/base64-encoder.git
+   cd base64-encoder
+   ```
+2. Compile the source file:
+   ```bash
+   gcc -std=c11 -Wall -Wextra -Wpedantic src/encoder.c -o encoder
+   ```
+
+### Usage
+
+Pass the string you want to encode as a single command-line argument:
+
+- **Windows:**
+  ```powershell
+  .\encoder.exe "Hello, World!"
+  ```
+- **Linux / macOS:**
+  ```bash
+  ./encoder "Hello, World!"
+  ```
+
+### Example Output
+
+```text
+Original text: Hello, World!
+Encoded text : SGVsbG8sIFdvcmxkIQ==
+```
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).

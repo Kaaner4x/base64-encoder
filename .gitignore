@@ -426,3 +426,10 @@ FodyWeavers.xsd
 *.msix
 *.msm
 *.msp
+
+
+# C build artifacts
+*.exe
+*.o
+*.out
+encoder

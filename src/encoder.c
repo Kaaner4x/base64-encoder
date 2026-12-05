@@ -1,37 +1,48 @@
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
+static const char base64_chars[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+
 char *base64_encoder(const unsigned char *text, size_t input_n);
 
-const char base64_chars[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-
+// Parses the CLI argument, encodes it to Base64, and prints the result.
 int main(int argc, char *argv[]) {
-    
-    if(argc != 2) {
-        printf("Usage: ./%s <text_to_encode>\n", argv[0]);
+    if (argc != 2) {
+        const char *prog = (argc > 0 && argv[0] != NULL) ? argv[0] : "encoder";
+        fprintf(stderr, "Usage: %s <text_to_encode>\n", prog);
         return 1;
     }
 
     const char *text = argv[1];
+    char *encoded_text = base64_encoder((const unsigned char *)text, strlen(text));
+    if (encoded_text == NULL) {
+        fprintf(stderr, "Error: failed to encode input.\n");
+        return 1;
+    }
 
-    char *encoded_text = base64_encoder((const unsigned char*)text, strlen(text));
-
-    printf("Original text: %s\n", argv[1]);
+    printf("Original text: %s\n", text);
     printf("Encoded text : %s\n", encoded_text);
 
     free(encoded_text);
-
     return 0;
 }
 
+// Encodes input bytes into a newly allocated Base64 string (caller must free).
 char *base64_encoder(const unsigned char *text, size_t input_n) {
-    size_t output_n = 4 * ((input_n + 2) / 3);
+    if (text == NULL) {
+        return NULL;
+    }
 
+    if (input_n > ((SIZE_MAX - 1) / 4) * 3) {
+        return NULL;
+    }
+
+    size_t output_n = 4 * ((input_n + 2) / 3);
     char *encoded_data = malloc(output_n + 1);
-    
     if (encoded_data == NULL) {
-         return NULL;
+        return NULL;
     }
 
     for (size_t i = 0, j = 0; i < input_n; i += 3, j += 4) {
